@@ -187,14 +187,14 @@ def tool_create_draft(conn, args):
         raw = fetch_bytes(conn, reply_uid, "(BODY.PEEK[HEADER.FIELDS (FROM REPLY-TO SUBJECT MESSAGE-ID REFERENCES)])")
         original = email.message_from_bytes(raw)
         original_id = (original.get("Message-ID") or "").strip()
-        references = (original.get("References") or "").strip()
+        references = " ".join((original.get("References") or "").split())
         if original_id:
             msg["In-Reply-To"] = original_id
             msg["References"] = (references + " " + original_id).strip()
         if not to:
-            to = original.get("Reply-To") or original.get("From") or ""
+            to = " ".join((original.get("Reply-To") or original.get("From") or "").split())
         if not subject:
-            original_subject = core.decode_header_value(original.get("Subject"))
+            original_subject = " ".join(core.decode_header_value(original.get("Subject")).split())
             subject = original_subject if original_subject.lower().startswith("re:") else f"Re: {original_subject}"
 
     if not to:
