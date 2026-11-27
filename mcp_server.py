@@ -9,6 +9,7 @@ Logging gaat naar een bestand, nooit naar stdout: stdout is het protocolkanaal.
 """
 import email
 import email.message
+import email.utils
 import imaplib
 import json
 import logging
@@ -174,6 +175,8 @@ def tool_create_draft(conn, args):
 
     msg = email.message.EmailMessage()
     msg["From"] = user
+    msg["Date"] = email.utils.formatdate(localtime=True)
+    msg["Message-ID"] = email.utils.make_msgid(domain=user.split("@")[-1])
     to = args.get("to", "")
     subject = args.get("subject", "")
 
